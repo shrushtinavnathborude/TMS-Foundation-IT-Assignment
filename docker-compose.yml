@@ -1,0 +1,36 @@
+services:
+  web:
+      build: .
+          container_name: django_web
+              command: python manage.py runserver 0.0.0.0:8000
+                  ports:
+                        - "8000:8000"
+                            volumes:
+                                  - .:/app
+                                      environment:
+                                            DB_NAME: django_db
+                                                  DB_USER: django_user
+                                                        DB_PASSWORD: django_pass
+                                                              DB_HOST: db
+                                                                    DB_PORT: "5432"
+                                                                        depends_on:
+                                                                              db:
+                                                                                      condition: service_healthy
+
+                                                                                        db:
+                                                                                            image: postgres:16
+                                                                                                container_name: django_database
+                                                                                                    environment:
+                                                                                                          POSTGRES_DB: django_db
+                                                                                                                POSTGRES_USER: django_user
+                                                                                                                      POSTGRES_PASSWORD: django_pass
+                                                                                                                          volumes:
+                                                                                                                                - postgres_data:/var/lib/postgresql/data
+                                                                                                                                    healthcheck:
+                                                                                                                                          test: ["CMD-SHELL", "pg_isready -U django_user -d django_db"]
+                                                                                                                                                interval: 5s
+                                                                                                                                                      timeout: 5s
+                                                                                                                                                            retries: 5
+
+                                                                                                                                                            volumes:
+                                                                                                                                                              postgres_data:
